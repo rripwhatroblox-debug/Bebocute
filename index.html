@@ -1,0 +1,213 @@
+<!DOCTYPE html>  <html lang="vi">  
+<head>  
+<meta charset="UTF-8">  
+<meta name="viewport" content="width=device-width, initial-scale=1.0">  
+<title>Geometry Dash - Bé Bo</title>  
+<style>  
+*{margin:0;padding:0;box-sizing:border-box}  
+body{background:#080816;overflow:hidden;touch-action:manipulation}  
+canvas{display:block;width:100%;height:100vh}  
+</style>  
+</head>  
+<body>  
+<canvas id="game"></canvas>  
+<script>  
+const canvas=document.getElementById("game");  
+const ctx=canvas.getContext("2d");  let W,H,ground;
+function resize(){
+W=canvas.width=innerWidth;
+H=canvas.height=innerHeight;
+ground=H*0.82;
+}
+resize();
+window.addEventListener("resize",resize);
+
+let player={x:100,y:0,size:38,vy:0,rotation:0};
+let gravity=0.8,jump=-14;
+let obstacles=[],score=0,speed=6;
+let alive=true,started=false,frame=0;
+
+player.y=ground-player.size;
+
+function reset(){
+player.y=ground-player.size;
+player.vy=0;
+player.rotation=0;
+obstacles=[];
+score=0;
+speed=6;
+frame=0;
+alive=true;
+started=true;
+}
+
+function jumpPlayer(){
+if(!started||!alive){reset();return;}
+if(player.y>=ground-player.size-1){
+player.vy=jump;
+}
+}
+
+document.addEventListener("keydown",e=>{
+if(e.code==="Space"||e.code==="ArrowUp"){
+e.preventDefault();
+jumpPlayer();
+}
+});
+canvas.addEventListener("pointerdown",jumpPlayer);
+
+function rainbow(t){
+return hsl(${t%360},100%,60%);
+}
+
+function drawRGBText(text,x,y,size,align="right"){
+ctx.save();
+ctx.font=bold ${size}px Arial;
+ctx.textAlign=align;
+ctx.shadowBlur=15;
+ctx.shadowColor=rainbow(frame3);
+ctx.fillStyle=rainbow(frame3);
+ctx.fillText(text,x,y);
+ctx.restore();
+}
+
+function drawSpike(x){
+ctx.save();
+ctx.shadowBlur=15;
+ctx.shadowColor=rainbow(frame4);
+ctx.fillStyle=rainbow(frame4);
+ctx.beginPath();
+ctx.moveTo(x,ground);
+ctx.lineTo(x+20,ground-42);
+ctx.lineTo(x+40,ground);
+ctx.closePath();
+ctx.fill();
+ctx.restore();
+}
+
+function drawPlayer(){
+ctx.save();
+ctx.translate(player.x+player.size/2,
+player.y+player.size/2);
+ctx.rotate(player.rotation);
+ctx.shadowBlur=20;
+ctx.shadowColor=rainbow(frame5);
+ctx.fillStyle=rainbow(frame5);
+ctx.fillRect(-player.size/2,-player.size/2,
+player.size,player.size);
+ctx.strokeStyle="white";
+ctx.lineWidth=2;
+ctx.strokeRect(-player.size/2,-player.size/2,
+player.size,player.size);
+ctx.restore();
+}
+
+function drawGround(){
+ctx.strokeStyle=rainbow(frame3);
+ctx.lineWidth=4;
+ctx.shadowColor=rainbow(frame3);
+ctx.shadowBlur=15;
+ctx.beginPath();
+ctx.moveTo(0,ground);
+ctx.lineTo(W,ground);
+ctx.stroke();
+ctx.shadowBlur=0;
+}
+
+function game(){
+ctx.clearRect(0,0,W,H);
+frame++;
+
+// Background grid
+ctx.strokeStyle="rgba(0,255,255,0.08)";
+ctx.lineWidth=1;
+for(let x=0;x<W;x+=40){
+ctx.beginPath();
+ctx.moveTo(x,0);
+ctx.lineTo(x,H);
+ctx.stroke();
+}
+for(let y=0;y<H;y+=40){
+ctx.beginPath();
+ctx.moveTo(0,y);
+ctx.lineTo(W,y);
+ctx.stroke();
+}
+
+// RGB name and class
+drawRGBText("BY BÉ BO 6/5",W-15,30,20);
+
+drawGround();
+
+if(started&&alive){
+player.vy+=gravity;
+player.y+=player.vy;
+
+if(player.y>=ground-player.size){
+player.y=ground-player.size;
+player.vy=0;
+player.rotation=0;
+}else{
+player.rotation+=0.09;
+}
+
+if(frame%85===0){
+obstacles.push({x:W+50});
+}
+
+obstacles.forEach(o=>o.x-=speed);
+obstacles=obstacles.filter(o=>o.x>-50);
+
+score++;
+speed=6+score/1500;
+}
+
+obstacles.forEach(o=>{
+drawSpike(o.x);
+
+if(alive&&
+player.x+player.size-5>o.x+5 &&
+player.x+5<o.x+35 &&
+player.y+player.size-5>ground-42){
+alive=false;
+}
+});
+
+drawPlayer();
+
+ctx.fillStyle="white";
+ctx.font="bold 25px Arial";
+ctx.textAlign="left";
+ctx.fillText("SCORE: "+Math.floor(score/10),20,40);
+
+// BY BÉ BO signature
+drawRGBText("BY BÉ BO",W/2,H-20,18,"center");
+
+if(!started){
+ctx.textAlign="center";
+ctx.fillStyle="white";
+ctx.font="bold 40px Arial";
+ctx.fillText("GEOMETRY DASH",W/2,H/2-40);
+drawRGBText("CHẠM ĐỂ BẮT ĐẦU",W/2,H/2+25,22,"center");
+}
+
+if(!alive){
+ctx.fillStyle="rgba(0,0,0,0.65)";
+ctx.fillRect(0,0,W,H);
+ctx.textAlign="center";
+ctx.fillStyle="#ff315b";
+ctx.font="bold 48px Arial";
+ctx.fillText("GAME OVER",W/2,H/2-30);
+ctx.fillStyle="white";
+ctx.font="24px Arial";
+ctx.fillText("Điểm: "+Math.floor(score/10),W/2,H/2+20);
+drawRGBText("CHẠM ĐỂ CHƠI LẠI",W/2,H/2+75,22,"center");
+}
+
+requestAnimationFrame(game);
+}
+game();
+</script>
+
+</body>  
+</html>  
